@@ -30,8 +30,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# env files: ห้าม commit .env (มีรหัสผ่าน) แต่ commit .env.example ได้
+.env
+.env*.local
 
 # vercel
 .vercel
