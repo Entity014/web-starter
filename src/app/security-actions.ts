@@ -2,8 +2,9 @@
 
 import { prisma } from "@/lib/db";
 import { hashPassword, verifyPassword } from "@/lib/password";
-import { requireUser } from "@/lib/session";
+import { destroySession, requireUser } from "@/lib/session";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 export type PasswordState = {
   errors?: Partial<Record<"currentPassword" | "newPassword" | "confirmPassword", string>>;
@@ -40,4 +41,29 @@ export async function changePassword(_prev: PasswordState, formData: FormData): 
     return { message: "ไม่สามารถบันทึกข้อมูลได้ กรุณาตรวจสอบการเชื่อมต่อฐานข้อมูล" };
   }
   return { done: true };
+}
+
+export type DeleteAccountState = { error?: string };
+
+/** Deletes the signed-in user. Sessions and assessments go with it through onDelete: Cascade in the schema. */
+export async function deleteAccount(_prev: DeleteAccountState, formData: FormData): Promise<DeleteAccountState> {
+  const user = await requireUser();
+  const password = String(formData.get("password") ?? "");
+
+  const row = await prisma.user.findUnique({ where: { id: user.id }, select: { passwordHash: true } });
+  if (!row || !(await verifyPassword(password, row.passwordHash))) {
+    return { error: "รหัสผ่านไม่ถูกต้อง" };
+  }
+
+  try {
+    await prisma.$transaction([
+      prisma.loginAttempt.deleteMany({ where: { key: `user:${user.username.toLowerCase()}` } }),
+      prisma.user.delete({ where: { id: user.id } }),
+    ]);
+  } catch (error) {
+    console.error("deleteAccount failed", error);
+    return { error: "ไม่สามารถลบบัญชีได้ กรุณาลองใหม่อีกครั้ง" };
+  }
+  await destroySession();
+  redirect("/");
 }

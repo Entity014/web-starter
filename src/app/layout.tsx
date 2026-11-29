@@ -69,7 +69,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {user && <MobileNav />}
 
         <footer className="print:hidden border-t border-[#E4E7E2] bg-white px-4 py-3 pb-20 text-center text-sm text-[#5C6663] md:pb-3">
-          เพื่อการศึกษา ข้อมูลสมมติ ไม่ใช่การวินิจฉัยทางการแพทย์
+          ผลเป็นการประเมินเบื้องต้นจากโมเดลงานวิจัย ไม่ใช่การวินิจฉัยทางการแพทย์ ควรปรึกษาแพทย์
         </footer>
       </body>
     </html>

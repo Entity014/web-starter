@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { registerAction, type AuthState } from "../auth-actions";
 import { AuthField } from "../AuthField";
+import { ConsentDialog } from "../ConsentDialog";
 import { PASSWORD_RULES, USERNAME_RULES } from "../auth-rules";
 
 export function RegisterForm() {
@@ -44,18 +45,21 @@ export function RegisterForm() {
         rules={PASSWORD_RULES}
       />
 
-      <label className="flex items-start gap-2.5 text-sm leading-relaxed text-[#3F4947]">
-        <input
-          type="checkbox"
-          name="consent"
-          checked={consent}
-          onChange={(e) => setConsent(e.target.checked)}
-          className="mt-1 h-4 w-4 shrink-0 accent-teal-700"
-        />
-        <span>
-          ฉันยินยอมให้เก็บชื่อผู้ใช้ รหัสผ่านที่เข้ารหัสแล้ว และผลประเมินของฉัน ใช้แสดงประวัติย้อนหลังเท่านั้น
-        </span>
-      </label>
+      <div>
+        <label className="flex items-start gap-2.5 text-sm leading-relaxed text-[#3F4947]">
+          <input
+            type="checkbox"
+            name="consent"
+            checked={consent}
+            onChange={(e) => setConsent(e.target.checked)}
+            className="mt-1 h-4 w-4 shrink-0 accent-teal-700"
+          />
+          <span>ฉันยินยอมให้เก็บชื่อผู้ใช้ รหัสผ่านที่เข้ารหัสแล้ว และผลประเมินของฉัน</span>
+        </label>
+        <p className="mt-1 pl-[1.625rem] text-sm">
+          <ConsentDialog />
+        </p>
+      </div>
 
       <button
         type="submit"
