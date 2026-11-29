@@ -1,4 +1,3 @@
-// Prisma schema: เพิ่ม model ในครั้งที่ 4
 generator client {
   provider = "prisma-client-js"
 }
@@ -6,4 +5,38 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String               @id @default(cuid())
+  username     String               @unique
+  passwordHash String
+  consentAt    DateTime?
+  displayName  String?
+  birthDate    DateTime?
+  createdAt    DateTime             @default(now())
+  sessions     Session[]
+  // TODO (วันที่ 2): เพิ่มความสัมพันธ์ไปยัง model ผลประเมินของคุณ เช่น assessments Assessment[]
+}
+
+model Session {
+  id        String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// TODO (วันที่ 2): สร้าง model ผลประเมินของคุณที่นี่ (ดู docs/design.md ข้อ 3)
+// ต้องมี: id, userId (เชื่อมกับ User), ค่าที่ผู้ใช้กรอก, ผลคำนวณ, ระดับความเสี่ยง, เวอร์ชันโมเดล, วันที่
+// แล้วรัน npx prisma migrate dev --name add-assessment
+
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  key       String   // "user:<username>" or "ip:<address>"
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
 }

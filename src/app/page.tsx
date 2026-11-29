@@ -1,7 +1,13 @@
-export default function Home() {
+import { getCurrentUser } from "@/lib/session";
+import { LandingPage } from "./LandingPage";
+
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const user = await getCurrentUser();
   return (
-    <main className="p-6">
-      <h1 className="text-2xl font-bold">Hello</h1>
+    <main>
+      <LandingPage isLoggedIn={Boolean(user)} />
     </main>
   );
 }
