@@ -45,20 +45,20 @@ export function RegisterForm() {
         rules={PASSWORD_RULES}
       />
 
-      <div>
-        <label className="flex items-start gap-2.5 text-sm leading-relaxed text-[#3F4947]">
-          <input
-            type="checkbox"
-            name="consent"
-            checked={consent}
-            onChange={(e) => setConsent(e.target.checked)}
-            className="mt-1 h-4 w-4 shrink-0 accent-teal-700"
-          />
-          <span>ฉันยินยอมให้เก็บชื่อผู้ใช้ รหัสผ่านที่เข้ารหัสแล้ว และผลประเมินของฉัน</span>
-        </label>
-        <p className="mt-1 pl-[1.625rem] text-sm">
+      <div className="flex items-start gap-2.5 text-sm leading-relaxed text-[#3F4947]">
+        <input
+          id="consent"
+          type="checkbox"
+          name="consent"
+          checked={consent}
+          onChange={(e) => setConsent(e.target.checked)}
+          className="mt-1 h-4 w-4 shrink-0 accent-teal-700"
+        />
+        {/* the popup lives outside the label so clicks inside it never toggle the checkbox */}
+        <div>
+          <label htmlFor="consent">ฉันยินยอมให้เก็บชื่อผู้ใช้ รหัสผ่านที่เข้ารหัสแล้ว และผลประเมินของฉัน</label>{" "}
           <ConsentDialog />
-        </p>
+        </div>
       </div>
 
       <button
