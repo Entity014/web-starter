@@ -29,9 +29,9 @@ model Session {
   @@index([userId])
 }
 
-// TODO (วันที่ 2): สร้าง model ผลประเมินของคุณที่นี่ (ดู docs/design.md ข้อ 3)
-// ต้องมี: id, userId (เชื่อมกับ User), ค่าที่ผู้ใช้กรอก, ผลคำนวณ, ระดับความเสี่ยง, เวอร์ชันโมเดล, วันที่
-// ความสัมพันธ์กับ User ต้องใส่ onDelete: Cascade เพื่อให้ปุ่ม "ลบบัญชี" ลบผลประเมินของผู้ใช้ไปด้วย
+// TODO (วันที่ 2): สร้าง model ผลประเมินของคุณที่นี่ (ดู assignment/day1/homework/design.md ส่วน 2)
+// ต้องมี: id, userId (String? ว่างได้ เชื่อมกับ User ยังไม่ใช้จนวันที่ 4), ค่าที่ผู้ใช้กรอก, ผลคำนวณ, ระดับความเสี่ยง, เวอร์ชันโมเดล, วันที่
+// ความสัมพันธ์กับ User (user User? @relation(...)) ต้องใส่ onDelete: Cascade เพื่อให้ปุ่ม "ลบบัญชี" ลบผลประเมินของผู้ใช้ไปด้วย
 // แล้วรัน npx prisma migrate dev --name add-assessment
 
 model LoginAttempt {

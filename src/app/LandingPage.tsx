@@ -8,6 +8,8 @@ const WHAT_YOU_GET = [
   { title: "เก็บประวัติไว้เทียบกัน", body: "อธิบายว่าประวัติช่วยผู้ใช้อย่างไร" },
 ];
 
+// isLoggedIn ยังไม่ใช้จนวันที่ 4 (ดู TODO ที่ปุ่มด้านล่าง)
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function LandingPage({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
   return (
     <div className="mx-auto w-full max-w-3xl px-6 py-12 sm:py-20">
@@ -21,7 +23,7 @@ export function LandingPage({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
 
       <div className="mt-8 flex flex-wrap items-center gap-3">
         <Link
-          href={isLoggedIn ? "/assess" : "/register"}
+          href="/assess" // TODO (วันที่ 4): ถ้ายังไม่ล็อกอิน ส่งไป "/register" (isLoggedIn ? "/assess" : "/register")
           className="inline-flex items-center gap-2 rounded-lg bg-teal-700 px-6 py-3 text-base font-semibold text-white hover:bg-teal-800"
         >
           <ActivityIcon className="h-4 w-4" />

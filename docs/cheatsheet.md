@@ -25,9 +25,9 @@
 | คำสั่ง | ทำอะไร |
 |---|---|
 | `npm run db:up` (= `docker compose up -d`) | เปิด Postgres เบื้องหลัง |
+| `npm run db:down` (= `docker compose down`) | ปิด (ข้อมูลยังอยู่) |
 | `docker compose ps` | ดูว่ารันอยู่ไหม |
 | `docker compose logs db` | ดู log เมื่อมีปัญหา |
-| `docker compose down` | ปิด (ข้อมูลยังอยู่) |
 
 ## prisma
 | คำสั่ง | ทำอะไร |

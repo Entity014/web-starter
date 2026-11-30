@@ -31,7 +31,7 @@ yarn-error.log*
 .pnpm-debug.log*
 
 # env files: ห้าม commit .env (มีรหัสผ่าน) แต่ commit .env.example ได้
-.env
+# TODO (แล็บวันที่ 1): เพิ่มบรรทัด .env ตรงนี้ก่อน commit ครั้งถัดไป
 .env*.local
 
 # vercel
