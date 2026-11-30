@@ -50,24 +50,38 @@ export function sumUpTo(n: number): number {
 // 1. คืนค่า x คูณ x เช่น square(4) ได้ 16
 export function square(x: number): number {
   // TODO
-  return x * 0;
+  console.log(`square(${x}) => ${x * x}`);
+  return x * x;
 }
 
 // 2. อายุต่ำกว่า 40 คืน "young" ตั้งแต่ 40 ขึ้นไปคืน "older" (ดูตัวอย่าง level)
 export function ageGroup(age: number): "young" | "older" {
   // TODO
-  return age > 1000 ? "older" : "young";
+  console.log(`age=${age} => ${age >= 40 ? "older" : "young"}`);
+  return age >= 40 ? "older" : "young";
 }
 
 // 3. คืนผลรวม 1 + 2 + ... + n เช่น sumTo(5) ได้ 15 (ดูตัวอย่าง sumUpTo แต่เขียนเอง)
 export function sumTo(n: number): number {
   // TODO
-  return n * 0;
+  let total = 0;
+  for (let i = 1; i <= n; i++) {
+    total += i;
+    console.log(`i=${i} total=${total}`);
+  }
+  return total;
 }
 
 // 4. นับว่าใน list มีกี่ตัวที่มากกว่าหรือเท่ากับ limit
 //    เช่น countAbove([30, 45, 52], 40) ได้ 2 (ใช้ for + if)
 export function countAbove(list: number[], limit: number): number {
   // TODO
-  return list.length * 0 + limit * 0;
+  let count = 0;
+  for (let i = 0; i < list.length; i++) {
+    if (list[i] >= limit) {
+      console.log(`list[${i}]=${list[i]} >= limit=${limit}`);
+      count++;
+    }
+  }
+  return count;
 }
