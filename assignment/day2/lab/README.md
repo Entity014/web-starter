@@ -46,14 +46,8 @@ export async function POST(request: Request) {
   return Response.json({ id: row.id, probability });
 }
 ```
-แล้วเปิด `src/app/history/page.tsx` แทนที่ข้อความ "ยังไม่ได้ทำ" ด้วยรายการ:
-```tsx
-const rows = await prisma.assessment.findMany({
-  orderBy: { createdAt: "desc" },
-});
-// ... <ul>{rows.map((r) => <li key={r.id}>{r.probability}</li>)}</ul>
-```
+แล้วคัดลอก `history.example.tsx` ในโฟลเดอร์นี้ไปทับ `src/app/history/page.tsx` ลบ `// TODO` แล้วตั้ง `CUTOFF` เป็นจุดตัดของโมเดลเรา (ถ้า model ไม่ได้ชื่อ `Assessment` หรือไม่มีฟิลด์ `probability` กับ `createdAt` ให้แก้ให้ตรง) ได้หน้าประวัติที่มีกราฟแนวโน้มพร้อมเส้นจุดตัดและรายการทั้งหมด
 ทดสอบ: เปิด `http://localhost:3000` (ไม่ต้องล็อกอิน) แล้วเปิด DevTools (F12) แท็บ Console พิมพ์ `fetch("/api/risk?age=50", { method: "POST" })` กด Enter แล้วรีเฟรช `/history` เห็นแถวใหม่ ลองซ้ำหลายครั้ง และเปิด Prisma Studio ดูแถวเดียวกัน
 
 **ผ่านเมื่อ:** หลังเรียก `fetch` แถวใหม่ขึ้นในหน้า `/history` และใน Studio 
-ตอนนี้ใครเปิดเว็บก็เห็นทุกแถวและสั่งบันทึกได้ (ยังไม่มี login) วันที่ 3 จะแทน route นี้ด้วยฟอร์ม + Zod + Server Action และลบ `src/app/api/risk` ทิ้ง วันที่ 4 จะต่อ login และให้เห็นเฉพาะแถวของตัวเอง
+ตอนนี้ใครเปิดเว็บก็เห็นทุกแถวและสั่งบันทึกได้ (ยังไม่มี login) วันที่ 3 จะแทน route นี้ด้วยฟอร์ม + Zod + Server Action (หน้าประวัติเพิ่มตัวชี้วัดอื่น) และลบ `src/app/api/risk` ทิ้ง วันที่ 4 จะต่อ login และให้เห็นเฉพาะแถวของตัวเอง
