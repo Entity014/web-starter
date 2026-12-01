@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ตารางเก็บผลประเมิน หนึ่งแถว = การประเมินหนึ่งครั้ง (ตัวอย่าง: โมเดลเบาหวาน)
+// [แก้] วัน 2: เปลี่ยนช่องให้ตรงกับตารางข้อมูลใน assignment/day1/homework/design.md ส่วน 2 (ชนิดต้องตรงความหมาย: ใช่/ไม่ใช่ = Boolean ตัวเลือก = enum)
+// แล้วรัน npx prisma migrate dev --name <ชื่อ> ถ้าตารางมีแถวเก่าอยู่ Prisma จะไม่ยอมเพิ่มช่องบังคับ ให้รัน npx prisma migrate reset (ล้างฐานข้อมูลบนเครื่อง dev เท่านั้น)
+// (วันที่ 4 จะเพิ่ม userId ผูกกับผู้ใช้)
+enum RiskLevel {
+  LOW
+  MODERATE
+  HIGH
+}
+
+enum Gender {
+  FEMALE
+  MALE
+}
+
+enum Smoke {
+  NOSMOKE
+  SMOKE
+}
+
+enum Alcohol {
+  NOALCOHOL
+  ALCOHOL
+}
+
+model Assessment {
+  id            String        @id @default(cuid())
+  gender        Int
+  age           Int
+  bmi           Float
+  sbp           Float
+  dbp           Float
+  fbs           Float
+  cholesterol   Float
+  triglycerides Float
+  hdl           Float
+  ldl           Float
+  smoking       Int
+  alcohol       Int
+  zScore        Float
+  probability   Float
+  riskLevel     RiskLevel
+  modelVersion  String
+  createdAt     DateTime      @default(now())
+}

@@ -4,8 +4,8 @@
 
 ## Step 0: สร้างโปรเจกต์ (ทำครั้งเดียว ถ้ายังไม่มี)
 ```bash
-npx create-next-app@16.4.6 my-app --ts --tailwind --eslint --app --src-dir --import-alias "@/*" --use-npm --turbopack --no-react-compiler --yes
-cd my-app
+npx create-next-app@16.4.6 <name> --ts --tailwind --eslint --app --src-dir --import-alias "@/*" --use-npm --turbopack --no-react-compiler --yes
+cd <name>
 ```
 (ชื่อ `my-app` เปลี่ยนเป็นชื่อโครงงานได้) คำสั่งต่อไปนี้รันในโฟลเดอร์โปรเจกต์ของเรา ส่วน `<files>` คือพาธของโฟลเดอร์นี้ (`assignment/day2/files`) ในที่ที่ clone ไว้
 
@@ -50,3 +50,5 @@ cp -r <files>/04-api/* .
 - บันทึก: Console ของเบราว์เซอร์ `fetch("/api/risk?age=45&...", { method: "POST" })` แล้วดูแถวใหม่ใน `npx prisma studio`
 
 ตรวจทุก step: `npx tsc --noEmit` ไม่มี error และ `npm test` เขียว
+
+fetch("api/risk?gender=1&age=45&sbp=120&dbp=80&fbs=95&cholesterol=200&triglycerides=150&hdl=50&ldl=100&smoking=1&alcohol=1", { method: "POST" })
