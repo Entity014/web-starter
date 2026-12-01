@@ -1,11 +1,13 @@
+import { MODERATE_CUTOFF, RISK_CUTOFF } from "@/lib/risk-model";
+
 type RiskLevel = "LOW" | "MODERATE" | "HIGH";
 
-// shortcut: segment edges 0.2 / 0.35 are fixed; change them to match your own model's cut-offs.
-
+// ช่วงสีของเกจอ่านจุดตัดจาก src/lib/risk-model.ts โดยตรง แก้จุดตัดที่นั่นที่เดียว เกจก็เปลี่ยนตาม
+// [แก้] วัน 3: เปลี่ยนชื่อระดับ (ต่ำ / ปานกลาง / สูง) ให้ตรงกับของโครงงานคุณ
 const SEGMENTS: { from: number; to: number; color: string; label: string }[] = [
-  { from: 0, to: 0.2, color: "#059669", label: "ต่ำ" },
-  { from: 0.2, to: 0.35, color: "#d97706", label: "ปานกลาง" },
-  { from: 0.35, to: 1, color: "#e11d48", label: "สูง" },
+  { from: 0, to: MODERATE_CUTOFF, color: "#059669", label: "ต่ำ" },
+  { from: MODERATE_CUTOFF, to: RISK_CUTOFF, color: "#d97706", label: "ปานกลาง" },
+  { from: RISK_CUTOFF, to: 1, color: "#e11d48", label: "สูง" },
 ];
 
 const CX = 145;
@@ -54,8 +56,8 @@ export function RiskGauge({
 
   const ticks = [
     { value: 0, label: "0%" },
-    { value: 0.2, label: "20%" },
-    { value: 0.35, label: "35%" },
+    { value: MODERATE_CUTOFF, label: `${Math.round(MODERATE_CUTOFF * 100)}%` },
+    { value: RISK_CUTOFF, label: `${Math.round(RISK_CUTOFF * 100)}%` },
     { value: 1, label: "100%" },
   ];
 
