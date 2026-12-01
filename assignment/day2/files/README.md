@@ -46,7 +46,9 @@ npx prisma studio      # เพิ่ม 1 แถวด้วยมือ
 cp -r <files>/04-api/* .
 ```
 แก้ `src/app/api/risk/route.ts` ให้ชื่อพารามิเตอร์และ `data: {...}` ตรงกับช่องของเรา แล้ว `npm run dev`
-- ดูผล: เปิด `http://localhost:3000/api/risk?age=45&...` เห็น JSON
-- บันทึก: Console ของเบราว์เซอร์ `fetch("/api/risk?age=45&...", { method: "POST" })` แล้วดูแถวใหม่ใน `npx prisma studio`
+- เปิด `http://localhost:3000/test.html` (ไฟล์ `public/test.html` มากับ step นี้) แก้ชื่อช่องใน `FIELDS` ให้ตรงกับของเรา (`[แก้]`) แล้วกรอกค่า
+- "คำนวณ (GET)": เห็น JSON ผลของสมการ
+- "บันทึก (POST)": เก็บแถวลงฐานข้อมูล แล้วดูแถวใน `npx prisma studio`
+- (วิธีเดิมก็ใช้ได้: เปิด `/api/risk?age=45&...` ตรงๆ หรือเรียก `fetch` จาก Console)
 
 ตรวจทุก step: `npx tsc --noEmit` ไม่มี error และ `npm test` เขียว
