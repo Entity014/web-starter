@@ -50,5 +50,3 @@ cp -r <files>/04-api/* .
 - บันทึก: Console ของเบราว์เซอร์ `fetch("/api/risk?age=45&...", { method: "POST" })` แล้วดูแถวใหม่ใน `npx prisma studio`
 
 ตรวจทุก step: `npx tsc --noEmit` ไม่มี error และ `npm test` เขียว
-
-fetch("api/risk?gender=1&age=45&sbp=120&dbp=80&fbs=95&cholesterol=200&triglycerides=150&hdl=50&ldl=100&smoking=1&alcohol=1", { method: "POST" })

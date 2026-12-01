@@ -34,7 +34,7 @@ enum Alcohol {
 
 model Assessment {
   id            String        @id @default(cuid())
-  gender        Int
+  gender        Gender
   age           Int
   bmi           Float
   sbp           Float
@@ -44,8 +44,8 @@ model Assessment {
   triglycerides Float
   hdl           Float
   ldl           Float
-  smoking       Int
-  alcohol       Int
+  smoking       Smoke
+  alcohol       Alcohol
   zScore        Float
   probability   Float
   riskLevel     RiskLevel

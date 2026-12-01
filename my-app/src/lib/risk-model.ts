@@ -6,7 +6,6 @@
 // ทุกจุดที่ต้องแก้มีเครื่องหมาย [แก้] ค้นหาคำว่า "[แก้]" ได้ทั้งโปรเจกต์
 
 export type RiskLevel = "LOW" | "MODERATE" | "HIGH";
-export type FamilyHistory = "NONE" | "SECOND_DEGREE" | "FIRST_DEGREE";
 
 // [แก้] วัน 2: ช่องข้อมูลที่รับเข้ามา ให้ตรงกับตารางใน design.md ส่วน 2 (ชื่อ ชนิด)
 // ถ้าแก้ที่นี่ ต้องแก้ที่อื่นให้ตรงกันด้วย: prisma/schema.prisma, src/lib/validation.ts, src/app/assess/AssessForm.tsx, src/app/assess/actions.ts
@@ -32,27 +31,20 @@ export const MODERATE_CUTOFF = 0.2; // ตั้งแต่ค่านี้�
 export const INTERCEPT = -6.215;
 
 // [แก้] วัน 2: น้ำหนักของแต่ละช่อง (ยิ่งมาก ช่องนั้นยิ่งดันความเสี่ยงขึ้น ค่าติดลบ = ช่วยลดความเสี่ยง)
-export const FAMILY_WEIGHT: Record<FamilyHistory, number> = {
-  NONE: 0,
-  SECOND_DEGREE: 0.55,
-  FIRST_DEGREE: 1.05,
-};
 export const WEIGHT = {
   gender: 0.910, // 0=หญิง, 1=ชาย
   age: 0.083, // ต่อปี
-  bmi: -0.143, // ต่อหน่วย BMI ที่เกินค่าอ้างอิง
-  sbp: 0.020, // ต่อหน่วย SBP ที่เกินค่าอ้างอิง
-  dbp: 0.055, // ต่อหน่วย DBP ที่เกินค่าอ้างอิง
-  fbs: 0.011, // ต่อหน่วย FBS ที่เกินค่าอ้างอิง
+  bmi: -0.143, // ดัชนีมวลกาย (BMI)
+  sbp: 0.020, // ความดันตัวบน (SBP)
+  dbp: 0.055, // ความดันตัวล่าง (DBP)
+  fbs: 0.011, // น้ำตาลในเลือด (FBS)
   cholesterol: 0.003, // คอเลสเตอรอลรวม (Total Cholesterol)
   triglycerides: 0.002, // ไตรกลีเซอไรด์ (Triglycerides)
-  hdl: 0.012, // HDL (High-Density Lipoprotein)
+  hdl: -0.012, // HDL (High-Density Lipoprotein) ติดลบ = ช่วยลดความเสี่ยง
   ldl: 0.004, // LDL (Low-Density Lipoprotein)
   smoking: 0.792, // 0=ไม่สูบ, 1=สูบ
   alcohol: 1.240, // 0=ไม่ดื่ม, 1=ดื่ม
 };
-// ค่าอ้างอิงของช่องตัวเลข: น้ำหนักคูณกับ "ส่วนที่เกินค่านี้"
-export const REFERENCE = { sbp: 0, dbp: 0, fbs: 0, cholesterol: 0, triglycerides: 0, hdl: 0, ldl: 0 };
 
 export type FactorImpact = {
   key: string;
@@ -67,13 +59,14 @@ function contributions(input: RiskInput): { key: string; label: string; value: n
   return [
     { key: "gender", label: "เพศ", value: WEIGHT.gender * input.gender },
     { key: "age", label: "อายุ", value: WEIGHT.age * input.age },
-    { key: "sbp", label: "ความดันตัวบน (SBP)", value: WEIGHT.sbp * (input.sbp - REFERENCE.sbp) },
-    { key: "dbp", label: "ความดันตัวล่าง (DBP)", value: WEIGHT.dbp * (input.dbp - REFERENCE.dbp) },
-    { key: "fbs", label: "น้ำตาลในเลือด (FBS)", value: WEIGHT.fbs * (input.fbs - REFERENCE.fbs) },
-    { key: "cholesterol", label: "คอเลสเตอรอลรวม", value: WEIGHT.cholesterol * (input.cholesterol - REFERENCE.cholesterol) },
-    { key: "triglycerides", label: "ไตรกลีเซอไรด์", value: WEIGHT.triglycerides * (input.triglycerides - REFERENCE.triglycerides) },
-    { key: "hdl", label: "HDL", value: WEIGHT.hdl * (input.hdl - REFERENCE.hdl) },
-    { key: "ldl", label: "LDL", value: WEIGHT.ldl * (input.ldl - REFERENCE.ldl) },
+    { key: "bmi", label: "ดัชนีมวลกาย (BMI)", value: WEIGHT.bmi * input.bmi },
+    { key: "sbp", label: "ความดันตัวบน (SBP)", value: WEIGHT.sbp * input.sbp },
+    { key: "dbp", label: "ความดันตัวล่าง (DBP)", value: WEIGHT.dbp * input.dbp },
+    { key: "fbs", label: "น้ำตาลในเลือด (FBS)", value: WEIGHT.fbs * input.fbs },
+    { key: "cholesterol", label: "คอเลสเตอรอลรวม", value: WEIGHT.cholesterol * input.cholesterol },
+    { key: "triglycerides", label: "ไตรกลีเซอไรด์", value: WEIGHT.triglycerides * input.triglycerides },
+    { key: "hdl", label: "HDL", value: WEIGHT.hdl * input.hdl },
+    { key: "ldl", label: "LDL", value: WEIGHT.ldl * input.ldl },
     { key: "smoking", label: "สูบบุหรี่", value: WEIGHT.smoking * input.smoking },
     { key: "alcohol", label: "ดื่มแอลกอฮอล์", value: WEIGHT.alcohol * input.alcohol },
   ];
@@ -88,7 +81,6 @@ export function calculateZScore(input: RiskInput): number {
 /** แปลง Z เป็นความน่าจะเป็น 0 ถึง 1 ด้วยสูตร Sigmoid (ปัด 3 ตำแหน่ง) */
 export function calculateProbability(zScore: number): number {
   const p = 1 / (1 + Math.exp(-zScore));
-  console.log("calculateProbability", { zScore, p, rounded: Math.round(p * 1000) / 1000 });
   return Math.round(p * 1000) / 1000;
 }
 
