@@ -16,7 +16,7 @@ model User {
   birthDate    DateTime?
   createdAt    DateTime             @default(now())
   sessions     Session[]
-  // TODO (วันที่ 2): เพิ่มความสัมพันธ์ไปยัง model ผลประเมินของคุณ เช่น assessments Assessment[]
+  assessments  Assessment[]
 }
 
 model Session {
@@ -29,10 +29,41 @@ model Session {
   @@index([userId])
 }
 
-// TODO (วันที่ 2): สร้าง model ผลประเมินของคุณที่นี่ (ดู assignment/day1/homework/design.md ส่วน 2)
-// ต้องมี: id, userId (String? ว่างได้ เชื่อมกับ User ยังไม่ใช้จนวันที่ 4), ค่าที่ผู้ใช้กรอก, ผลคำนวณ, ระดับความเสี่ยง, เวอร์ชันโมเดล, วันที่
-// ความสัมพันธ์กับ User (user User? @relation(...)) ต้องใส่ onDelete: Cascade เพื่อให้ปุ่ม "ลบบัญชี" ลบผลประเมินของผู้ใช้ไปด้วย
-// แล้วรัน npx prisma migrate dev --name add-assessment
+// ตารางเก็บผลประเมิน หนึ่งแถว = การประเมินหนึ่งครั้ง (ตัวอย่าง: โมเดลเบาหวาน)
+// [แก้] วัน 2: เปลี่ยนช่องให้ตรงกับตารางข้อมูลใน assignment/day1/homework/design.md ส่วน 2 (ชนิดต้องตรงความหมาย: ใช่/ไม่ใช่ = Boolean ตัวเลือก = enum)
+// แล้วรัน npx prisma migrate dev --name <ชื่อ> ถ้าตารางมีแถวเก่าอยู่ Prisma จะไม่ยอมเพิ่มช่องบังคับ ให้รัน npx prisma migrate reset (ล้างฐานข้อมูลบนเครื่อง dev เท่านั้น)
+// userId ว่างได้ (ยังไม่ใช้จนวันที่ 4) และ onDelete: Cascade ทำให้ปุ่ม "ลบบัญชี" ลบผลประเมินของผู้ใช้ไปด้วย
+enum RiskLevel {
+  LOW
+  MODERATE
+  HIGH
+}
+
+enum FamilyHistory {
+  NONE
+  SECOND_DEGREE
+  FIRST_DEGREE
+}
+
+model Assessment {
+  id            String        @id @default(cuid())
+  userId        String?
+  user          User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  age           Int
+  familyHistory FamilyHistory
+  bmi           Float
+  waistCm       Float
+  hypertension  Boolean
+  dailyActivity Boolean
+  dailyVeggies  Boolean
+  zScore        Float
+  probability   Float
+  riskLevel     RiskLevel
+  modelVersion  String
+  createdAt     DateTime      @default(now())
+
+  @@index([userId])
+}
 
 model LoginAttempt {
   id        String   @id @default(cuid())

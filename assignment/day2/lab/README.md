@@ -1,52 +1,45 @@
-# แล็บวัน 2 (ทำในคาบ ผู้สอนเดินดูจอทีละคน)
+# แล็บวัน 2 (ทำในคาบ ผู้สอนเดินดูจอทีละคน): แก้เว็บตัวอย่างให้เป็นโมเดลของเรา
 
-ทำตามลำดับ ผ่านข้อหนึ่งก่อนไปข้อถัดไป ต้องรันคำสั่งในโฟลเดอร์ `web-starter` เสมอ
+ใน starter มีเว็บตัวอย่าง (ประเมินความเสี่ยงเบาหวาน) ที่ทำงานครบอยู่แล้ว ผู้สอนสอนด้วยเว็บนี้ แล็บของวันนี้คือ**แก้ส่วนหลังบ้านและฐานข้อมูลให้เป็นของโครงงานเรา** ค้นหาคำว่า `[แก้]` ในโปรเจกต์ จะเจอทุกจุดที่ต้องแก้ ต้องรันคำสั่งในโฟลเดอร์ `web-starter` เสมอ
 
-## แล็บ 1: ย้ายสมการของเราเข้าโปรเจกต์ + เทสครบ (red → green) (30 นาที)
-1. ย้าย `assignment/day1/homework/equation.ts` เข้า `src/lib/<ชื่อโมเดล>.ts` (ใช้ `git mv`) ใส่ type ของ input, `MODEL_VERSION` และเช็กว่า `calculateRisk` ยังตรงกับสมการใน `assignment/day1/homework/model.md`
-2. ย้าย `assignment/day1/homework/equation.test.ts` เข้า `tests/<ชื่อโมเดล>.test.ts` แก้ import เป็น `@/lib/<ชื่อโมเดล>` และเปลี่ยน `it.todo` เป็นเคสที่คิดมือ
-3. รัน `npm test` ให้เขียว
-4. ทำสูตรผิดจงใจ (เช่น ลืมเครื่องหมายลบ) ให้เห็น**แดง** อ่านว่า expected กับ received ต่างกันอย่างไร แล้วแก้กลับให้เขียว
+## แล็บ 1: ดูเว็บตัวอย่างทำงาน แล้วแก้โมเดลเป็นของเรา (30 นาที)
+1. ดูของจริงกับผู้สอน: `cp .env.example .env` → `npm run db:up` → `npx prisma migrate dev` → `npm run dev` เปิด `http://localhost:3000/assess` กรอกค่าแล้วกดบันทึก ดูหน้าผล และ `/history`
+2. เปิด `src/lib/risk-model.ts` อ่านโครง 4 ส่วน: ชนิดของข้อมูลที่รับ (`RiskInput`), ค่าคงที่และน้ำหนัก (`INTERCEPT`, `WEIGHT`, `RISK_CUTOFF`), ส่วนร่วมของแต่ละช่อง (`contributions`), และฟังก์ชันที่ประกอบกัน (`calculateZScore` → `calculateProbability` → `classifyRisk`)
+3. แก้เป็นโมเดลของเรา ตามตัวเลขใน `assignment/day1/homework/model.md` และ `equation.ts`: เปลี่ยนช่องใน `RiskInput` เพิ่มลบแถวใน `contributions` ใส่น้ำหนักและจุดตัดของเรา ค้นหา `[แก้]` ในไฟล์นี้
+4. รัน `npm test` จะเห็นเทสใน `tests/risk-model.test.ts` เป็นสี**แดง** (เพราะค่าที่คาดเป็นของโมเดลตัวอย่าง) อ่านบรรทัด expected กับ received
+5. แก้เทสให้เป็นของเรา: เขียนเทสครบ 5 เคสจาก `assignment/day1/homework/design.md` ส่วน 3 (ปกติ, ตรงจุดตัดพอดี, ใต้ขอบนิดเดียว, ค่าสุดขอบของช่วง, เคสที่คิดมือจากวัน 1) ค่าที่คาดต้องมาจากการคิดมือ ไม่ใช่ผลที่โค้ดคำนวณได้ จนเขียวครบ
 
-5. เขียนเทสให้ครบ 5 เคสจากตาราง test case ใน `assignment/day1/homework/design.md` ส่วน 3 (ปกติ, ตรงจุดตัดพอดี, ใต้ขอบนิดเดียว, ค่าสุดขอบของช่วง, เคสที่คิดมือจากวัน 1) ค่าที่คาดต้องมาจากการคิดมือ ไม่ใช่ผลจากโค้ด
+**ผ่านเมื่อ:** `npm test` เขียวครบ (ไม่นับเทสวัน 1 ที่ยังไม่ได้ทำ) และเคยเห็นแดงจากการเปลี่ยนน้ำหนักแล้วอธิบายได้ว่า expected กับ received ต่างกันเพราะอะไร
 
-**ผ่านเมื่อ:** `npm test` เขียวครบ 5 เคส และเคยเห็นแดงจากสูตรผิดจงใจ
+เมื่อเปลี่ยนช่องใน `RiskInput` ไฟล์อื่นที่ใช้ช่องเดิมจะมีขีดแดงใน VS Code หรือ `npx tsc --noEmit` ฟ้อง (`validation.ts`, `actions.ts`, `AssessForm.tsx`, หน้าผล) ปกติ ไฟล์พวกนั้นคืองานของวันนี้และวันที่ 3 ใช้เป็นรายการว่าเหลืออะไรที่ต้องแก้
 
 ## แล็บ 2: ดูผลของสมการในเบราว์เซอร์ (API) (8 นาที)
-1. สร้างโฟลเดอร์ `src/app/api/risk` แล้วคัดลอก `route.example.ts` ในโฟลเดอร์นี้ไปเป็น `src/app/api/risk/route.ts`
-2. เปลี่ยน `import` เป็นฟังก์ชันสมการของเราใน `src/lib/<ชื่อโมเดล>` และแก้ชื่อค่าใน `searchParams.get(...)` ให้ตรงกับ input ของโมเดล
-3. `npm run dev` แล้วเปิด `http://localhost:3000/api/risk?weight=70&height=175` (เปลี่ยนชื่อและค่าตามโมเดลเรา) เห็น JSON ผลลัพธ์
-4. แก้จุดตัดหรือสูตรในไฟล์โมเดล บันทึก แล้วรีเฟรชหน้า ผลต้องเปลี่ยนตาม
+1. เปิด `src/app/api/risk/route.ts` แก้ชื่อพารามิเตอร์ใน `readInput` ให้ตรงกับช่องของเรา
+2. `npm run dev` เปิด `http://localhost:3000/api/risk?age=45&...` (ใส่ค่าตามช่องของเรา) เห็น JSON ผลลัพธ์
+3. แก้น้ำหนักหรือจุดตัดใน `risk-model.ts` บันทึก รีเฟรช ผลต้องเปลี่ยนตาม
 
-**ผ่านเมื่อ:** เห็น JSON ผลลัพธ์ของสมการเราในเบราว์เซอร์ และเห็นผลเปลี่ยนเมื่อแก้สูตร
-route นี้ยังไม่ตรวจค่าและไม่ล็อกอิน เป็นของชั่วคราว วันที่ 3 จะแทนด้วยฟอร์ม + Zod + Server Action
+**ผ่านเมื่อ:** เห็น JSON ผลของสมการเรา และเห็นผลเปลี่ยนเมื่อแก้สูตร
+route นี้ยังไม่ตรวจค่าและไม่ล็อกอิน เป็นของชั่วคราว วันที่ 3 จะใช้ฟอร์ม + Zod + Server Action แทน
 
-## แล็บ 3: Docker + Prisma (24 นาที)
-1. `cp .env.example .env` (ตรวจว่า `.env` อยู่ใน `.gitignore` แล้ว) แล้ว `npm run db:up`
-2. เขียน `model Assessment` (ตั้งชื่อเองได้) ใน `prisma/schema.prisma` จากตารางข้อมูลใน `assignment/day1/homework/design.md` ส่วน 2: `id`, `userId String?` (ว่างได้ ยังไม่ใช้จนวันที่ 4) + `user User? @relation(..., onDelete: Cascade)`, ค่าที่ผู้ใช้กรอกทุกช่อง (แหล่ง = กรอก), ผลคำนวณ, ระดับความเสี่ยง, `modelVersion`, เวลา และเพิ่ม `assessments Assessment[]` ใน `User`
-3. `npx prisma migrate dev --name add-assessment` แล้วเปิดไฟล์ `migration.sql` ดู
-4. `npm run db:studio` เพิ่ม 1 แถวด้วยมือ
+## แล็บ 3: แก้ตารางในฐานข้อมูลเป็นของเรา (24 นาที)
+1. เปิด `prisma/schema.prisma` ดู `model Assessment` ของตัวอย่าง อ่านว่าแต่ละบรรทัดมาจากช่องไหน ชนิดอะไร (`Int`, `Float`, `Boolean`, `enum`)
+2. แก้เป็นของเรา ตามตารางข้อมูลใน `assignment/day1/homework/design.md` ส่วน 2: ช่องที่ผู้ใช้กรอกทุกช่อง (ใช่/ไม่ใช่ = `Boolean`, ตัวเลือก = `enum`, ไม่ใช้ 0/1), ผลคำนวณ, ระดับ, `modelVersion`, เวลา ให้ `userId String?` กับ `onDelete: Cascade` อยู่ตามเดิม (ว่างได้ ยังไม่ใช้จนวันที่ 4)
+3. `npx prisma migrate dev --name my-assessment` (ถ้ามีแถวเก่าจากตัวอย่าง Prisma จะไม่ยอมเพิ่มช่องบังคับ ให้รัน `npx prisma migrate reset` ก่อน ซึ่งล้างฐานข้อมูลบนเครื่อง dev เท่านั้น ห้ามใช้กับ production) แล้วเปิดไฟล์ `migration.sql` ที่สร้างขึ้นดู
+4. `npm run db:studio` เพิ่ม 1 แถวด้วยมือ ปล่อย `userId` ว่าง
 
 **ผ่านเมื่อ:** migrate ผ่านไม่มี error และเห็นแถวใน Studio
 
 ## แล็บ 4: บันทึกจากเบราว์เซอร์ แล้วดูในหน้า `/history` (18 นาที)
-ต่อจากแล็บ 2 และ 3 (route มีแล้ว ตาราง `Assessment` migrate แล้ว) เพิ่ม `POST` ใน `src/app/api/risk/route.ts` ให้คำนวณแล้วบันทึกแถว (ยังไม่มี login จึงไม่ใส่ `userId`) (แก้ชื่อฟิลด์ให้ตรง `model` ของเรา และใส่ทุกฟิลด์ที่บังคับ):
-```ts
-import { prisma } from "@/lib/db";
+1. เปิด `src/app/api/risk/route.ts` ส่วน `POST` แก้ `data: { ...input, ...result, modelVersion }` ให้ตรงกับช่องของ model เรา (ชื่อและชนิด)
+2. ใน `npm run dev` เปิด `http://localhost:3000` กด F12 แท็บ Console พิมพ์ (ใส่พารามิเตอร์ของเรา)
+   ```js
+   fetch("/api/risk?age=45&...", { method: "POST" })
+   ```
+   แล้วรีเฟรช `/history` เห็นแถวใหม่ในกราฟและรายการ ทำซ้ำหลายครั้งด้วยค่าที่ต่างกัน
+3. เปิด `src/app/history/page.tsx` ตั้งให้ตรงกับโมเดลเรา (ถ้าเปลี่ยนชื่อ model แก้ `prisma.assessment`) และ `RISK_CUTOFF` มาจาก `risk-model.ts` อยู่แล้ว
+4. ใน Prisma Studio แก้ค่า `probability` ของแถวหนึ่ง (กด Save) แล้วรีเฟรช `/history` กราฟต้องขยับตาม
 
-export async function POST(request: Request) {
-  const age = Number(new URL(request.url).searchParams.get("age"));
-  const probability = calculateRisk(age);
-  const row = await prisma.assessment.create({
-    data: { age, probability, modelVersion: MODEL_VERSION },
-  });
-  return Response.json({ id: row.id, probability });
-}
-```
-แล้วคัดลอก `history.example.tsx` ในโฟลเดอร์นี้ไปทับ `src/app/history/page.tsx` ลบ `// TODO` แล้วตั้ง `CUTOFF` เป็นจุดตัดของโมเดลเรา (ถ้า model ไม่ได้ชื่อ `Assessment` หรือไม่มีฟิลด์ `probability` กับ `createdAt` ให้แก้ให้ตรง) ได้หน้าประวัติที่มีกราฟแนวโน้มพร้อมเส้นจุดตัดและรายการทั้งหมด
-ทดสอบ: เปิด `http://localhost:3000` (ไม่ต้องล็อกอิน) แล้วเปิด DevTools (F12) แท็บ Console พิมพ์ `fetch("/api/risk?age=50", { method: "POST" })` กด Enter แล้วรีเฟรช `/history` เห็นแถวใหม่ ลองซ้ำหลายครั้ง และเปิด Prisma Studio ดูแถวเดียวกัน
+**ผ่านเมื่อ:** หลัง `fetch` แถวใหม่ขึ้นใน `/history` และ Studio และกราฟขยับเมื่อแก้แถวใน Studio
+ตอนนี้ใครเปิดเว็บก็เห็นทุกแถวและสั่งบันทึกได้ (ยังไม่มี login) วันที่ 4 จะต่อ login และให้เห็นเฉพาะแถวของตัวเอง
 
-ต่อยอด (5 นาที): ใน Prisma Studio แก้ค่า `probability` ของแถวหนึ่ง กด Save 1 change แล้วรีเฟรช `/history` กราฟต้องขยับตาม ลองลบแถวหนึ่งแล้วดูอีกครั้ง
-
-**ผ่านเมื่อ:** หลังเรียก `fetch` แถวใหม่ขึ้นในหน้า `/history` และใน Studio และเห็นกราฟเปลี่ยนเมื่อแก้แถวใน Studio 
-ตอนนี้ใครเปิดเว็บก็เห็นทุกแถวและสั่งบันทึกได้ (ยังไม่มี login) วันที่ 3 จะแทน route นี้ด้วยฟอร์ม + Zod + Server Action (หน้าประวัติเพิ่มตัวชี้วัดอื่น) และลบ `src/app/api/risk` ทิ้ง วันที่ 4 จะต่อ login และให้เห็นเฉพาะแถวของตัวเอง
+หน้า `/assess` ฟอร์ม และหน้า `/result/<id>` ยังเป็นของตัวอย่าง จะพังหรือแสดงผลผิดเมื่อช่องของเราต่างจากตัวอย่าง ปกติ วันที่ 3 แก้ต่อ

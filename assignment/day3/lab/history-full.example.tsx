@@ -1,16 +1,11 @@
-// ===== ตัวอย่าง: หน้าประวัติ /history แบบเต็ม หน้าตาเดียวกับเว็บของผู้สอน (diabetes-risk) =====
-// เป้าหมาย: ต่อยอดหน้าประวัติของวันที่ 2 (history.example.tsx) ให้มีการ์ดสรุป กราฟแนวโน้ม รายการ กราฟ BMI/รอบเอว และสัดส่วนระดับความเสี่ยง
-// ใช้เมื่อไร: ไม่บังคับ ทำเมื่อมีเวลาว่าง (ส่วนเสริมของวันที่ 3) ถ้าอยากได้หน้าประวัติที่สวยแบบนี้
-// ทำอะไร:
-//   1. คัดลอกไฟล์นี้ไปทับ src/app/history/page.tsx
-//   2. แก้ prisma.assessment เป็นชื่อ model ของเรา และฟิลด์ที่กราฟ MetricChart ใช้ (r.bmi, r.waistCm) ให้เป็นค่าของเรา (หรือลบกราฟนั้นออก)
-//   3. แก้ import "@/lib/diabetes" และ "@/lib/diabetes-ui" ให้ชี้ไปที่ฟังก์ชันและข้อความของเรา
-//   4. วันที่ 4: ใส่ const user = await requireUser() และ where: { userId: user.id } ให้เห็นเฉพาะแถวของตัวเอง
-// ผ่านเมื่อ: เห็นหน้าประวัติที่มีกราฟและรายการของโครงงานเรา และไม่มีข้อมูลก็ไม่พัง (มีข้อความสถานะว่าง)
+// ===== ตัวอย่าง (ไม่บังคับ ส่วนเสริมของวันที่ 3): หน้าประวัติที่เพิ่มกราฟของช่องตัวเลข (MetricChart) =====
+// หน้า /history ที่มีอยู่แล้วใน starter ใช้แค่ probability, riskLevel, createdAt ไฟล์นี้เพิ่มกราฟ BMI และรอบเอวของโมเดลตัวอย่าง
+// ทำอะไร: คัดลอกไฟล์นี้ไปทับ src/app/history/page.tsx แล้วแก้ r.bmi / r.waistCm และป้ายให้เป็นช่องตัวเลขของคุณ (หรือลบกราฟที่ไม่ใช้)
+// ผ่านเมื่อ: เห็นกราฟของช่องที่คุณเลือก และไม่มีข้อมูลก็ไม่พัง
 
 import Link from "next/link";
-import { RISK_CUTOFF } from "@/lib/diabetes";
-import { RISK_ACTIONS, RISK_BADGES, RISK_LABELS } from "@/lib/diabetes-ui";
+import { RISK_CUTOFF } from "@/lib/risk-model";
+import { RISK_ACTIONS, RISK_BADGES, RISK_LABELS } from "@/lib/risk-ui";
 import { prisma } from "@/lib/db";
 import { ActivityIcon, ChartLineIcon, ChevronRightIcon } from "../Icons";
 import { MetricChart } from "./MetricChart";
