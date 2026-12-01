@@ -6,15 +6,15 @@
 1. `src/lib/risk-model.ts` เป็นโมเดลของเรา: ช่อง (`RiskInput`) ค่าคงที่ น้ำหนักของแต่ละช่อง จุดตัด และ `MODEL_VERSION` พร้อมคอมเมนต์บอกที่มา ไม่ import Prisma / Next / React
 2. `tests/risk-model.test.ts` ครบ 5 เคสจาก `assignment/day1/homework/design.md` ส่วน 3 ค่าที่คาดมาจากการคิดมือ
 3. `model Assessment` ใน `prisma/schema.prisma` เป็นของเรา ครบทุกช่องตาม `design.md` ส่วน 2 ชนิดตรงความหมาย (enum / Boolean ไม่ใช่ 0/1) migrate แล้ว และ commit โฟลเดอร์ `prisma/migrations/`
-4. `/api/risk` (GET และ POST) ใช้ช่องของเรา เรียก `POST` แล้วแถวขึ้นใน `/history` และ Prisma Studio
+4. `/api/risk` (GET และ POST) ใช้ช่องของเรา เรียก `POST` แล้วแถวขึ้นใน Prisma Studio (หน้า `/history` ทำวันที่ 3)
 5. commit + push และติด tag `d2` (ไม่มี `.env`)
 
 ## เกณฑ์ผ่าน (ตรวจท้ายคาบ)
 - [ ] `npm test` ผ่านทั้งหมด (ไม่นับเทสวัน 1 ที่ยังไม่ได้ทำ) และเคยเห็นแดงจากการเปลี่ยนน้ำหนัก
 - [ ] เทสครอบคลุมเคสขอบของจุดตัด และเคสที่คิดมือ
 - [ ] ค่าที่ผู้ใช้กรอกเก็บตามความหมาย (enum / Boolean) ไม่ใช่ 0/1
-- [ ] `/history` ขึ้นกราฟหลังเรียก `POST` และแถวใน Prisma Studio ตรงกัน
-- [ ] ครู clone repo ใหม่ → `cp .env.example .env` → `npm install` → `npm run db:up` → `npx prisma migrate dev` ผ่านโดยไม่มี error
+- [ ] เรียก `POST` แล้วแถวใน Prisma Studio ตรงกับที่ส่ง
+- [ ] ครู clone repo ใหม่ → `npm install` → คัดลอก `.env` จาก `.env.example` (ไฟล์นี้ commit ด้วย `git add -f .env.example`) → `npm run db:up` → `npx prisma migrate dev` ผ่านโดยไม่มี error
 - [ ] tag `d2` บน GitHub
 
 หน้า `/assess` และ `/result/<id>` ยังเป็นของตัวอย่างจนกว่าจะแก้ในวันที่ 3 จะพังหรือผิดเมื่อช่องของเราต่างจากตัวอย่าง ปกติ ไม่ต้องแก้วันนี้

@@ -1,0 +1,48 @@
+# ไฟล์วัน 2: คัดลอกเข้าโปรเจกต์ของเราทีละ step
+
+โปรเจกต์ของเราเริ่มจาก `create-next-app` (ไฟล์ในโฟลเดอร์นี้วางตามพาธเดียวกับในโปรเจกต์ ใช้ `cp -r` หรือลากวางทับได้เลย) ทำทีละ step ตามลำดับ ทำเสร็จแล้ว `git commit` ก่อนไป step ถัดไป
+
+## Step 0: สร้างโปรเจกต์ (ทำครั้งเดียว ถ้ายังไม่มี)
+```bash
+npx create-next-app@16.4.6 my-app --ts --tailwind --eslint --app --src-dir --import-alias "@/*" --use-npm --turbopack --no-react-compiler --yes
+cd my-app
+```
+(ชื่อ `my-app` เปลี่ยนเป็นชื่อโครงงานได้) คำสั่งต่อไปนี้รันในโฟลเดอร์โปรเจกต์ของเรา ส่วน `<files>` คือพาธของโฟลเดอร์นี้ (`assignment/day2/files`) ในที่ที่ clone ไว้
+
+## Step 1: โมเดลและเทส (`01-model`)
+```bash
+npm i -D vitest@^4.1.12
+cp -r <files>/01-model/* .
+npm pkg set scripts.test="vitest run"
+npm test            # เห็นเขียวของโมเดลตัวอย่าง
+```
+แก้ `src/lib/risk-model.ts` ให้เป็นโมเดลของเรา (ค้นหา `[แก้]`) แล้วแก้ `tests/risk-model.test.ts` ให้ครบ 5 เคสจากวัน 1 จน `npm test` เขียว
+
+## Step 2: ฐานข้อมูล (`02-database`)
+```bash
+cp <files>/02-database/docker-compose.yml .
+cp <files>/02-database/.env.example .env
+docker compose up -d
+```
+`.env` ห้าม commit (create-next-app ใส่ใน `.gitignore` ให้แล้ว) ถ้า `docker compose up` ฟ้อง port ชน ให้เปลี่ยน `5432` เป็น `5433` ทั้งใน `docker-compose.yml` และ `DATABASE_URL` ใน `.env`
+
+## Step 3: Prisma และตารางของเรา (`03-prisma`)
+```bash
+npm i prisma@6.19.3 @prisma/client@6.19.3
+cp -r <files>/03-prisma/* .
+```
+แก้ `model Assessment` ใน `prisma/schema.prisma` ให้ตรงกับช่องของเรา (`[แก้]`) แล้ว
+```bash
+npx prisma migrate dev --name init
+npx prisma studio      # เพิ่ม 1 แถวด้วยมือ
+```
+
+## Step 4: API ดูผลและบันทึก (`04-api`)
+```bash
+cp -r <files>/04-api/* .
+```
+แก้ `src/app/api/risk/route.ts` ให้ชื่อพารามิเตอร์และ `data: {...}` ตรงกับช่องของเรา แล้ว `npm run dev`
+- ดูผล: เปิด `http://localhost:3000/api/risk?age=45&...` เห็น JSON
+- บันทึก: Console ของเบราว์เซอร์ `fetch("/api/risk?age=45&...", { method: "POST" })` แล้วดูแถวใหม่ใน `npx prisma studio`
+
+ตรวจทุก step: `npx tsc --noEmit` ไม่มี error และ `npm test` เขียว
