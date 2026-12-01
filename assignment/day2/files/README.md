@@ -31,6 +31,10 @@ docker compose up -d
 npm i prisma@6.19.3 @prisma/client@6.19.3
 cp -r <files>/03-prisma/* .
 ```
+เพิ่มคำสั่งลัดตาม `docs/cheatsheet.md` (ทำครั้งเดียว):
+```bash
+npm pkg set "scripts.db:up=docker compose up -d" "scripts.db:down=docker compose down" "scripts.db:migrate=prisma migrate dev" "scripts.db:studio=prisma studio"
+```
 แก้ `model Assessment` ใน `prisma/schema.prisma` ให้ตรงกับช่องของเรา (`[แก้]`) แล้ว
 ```bash
 npx prisma migrate dev --name init
