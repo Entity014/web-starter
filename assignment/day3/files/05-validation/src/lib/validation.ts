@@ -15,7 +15,16 @@ const num = (label: string, min: number, max: number, unit: string, int = false)
 export const assessmentSchema = z.object({
   gender: z.enum(["FEMALE", "MALE"], { error: "กรุณาเลือกเพศ" }),
   age: num("อายุ", 18, 100, "ปี", true),
+  bmi: num("BMI", 12, 80, "kg/m²"),
+  sbp: num("ความดันโลหิตตัวบน (SBP)", 70, 250, "mmHg"),
+  dbp: num("ความดันโลหิตตัวล่าง (DBP)", 40, 150, "mmHg"),
+  fbs: num("ระดับน้ำตาลในเลือด (FBS)", 40, 500, "mg/dL"),
+  cholesterol: num("ระดับคอเลสเตอรอล", 80, 500, "mg/dL"),
+  triglycerides: num("ระดับไตรกลีเซอไรด์", 20, 1000, "mg/dL"),
+  hdl: num("ระดับ HDL", 10, 150, "mg/dL"),
+  ldl: num("ระดับ LDL", 20, 400, "mg/dL"),
   // TODO: bmi, sbp, dbp, fbs, cholesterol, triglycerides, hdl, ldl (ช่องตัวเลข ใช้ num(...) ตามแบบ age)
   smoking: z.boolean(),
+  alcohol: z.boolean()
   // TODO: alcohol (ใช่/ไม่ใช่ ตามแบบ smoking)
 });

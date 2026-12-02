@@ -1,26 +1,58 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --app-bg: #ffffff;
+  --surface: #ffffff;
+  --surface-subtle: #f0f2ef;
+  --border-subtle: #e4e7e2;
+  --ink-primary: #111817;
+  --ink-muted: #5c6663;
+  --brand-primary: #0f766e;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--app-bg);
+  color: var(--ink-primary);
+  font-family: var(--font-thai), "Noto Sans Thai", "Noto Looped Thai", "Leelawadee UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.65; /* Thai tone marks need extra leading */
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* One visible keyboard focus style for every interactive element */
+:where(a, button, input, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: #99e0d6;
+  color: var(--ink-primary);
+}
+
+/* Margins come from the report's own padding so they hold whatever margin setting the print dialog remembers. */
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  body {
+    background: #fff;
+    min-height: 0;
+  }
 }
