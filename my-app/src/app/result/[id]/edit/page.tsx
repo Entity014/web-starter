@@ -15,7 +15,15 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
     gender: record.gender,
     age: String(record.age),
     bmi: String(record.bmi),
-    // TODO: เติมที่เหลือ: sbp, dbp, fbs, cholesterol, triglycerides, hdl, ldl (String(record.ชื่อ)) และ smoking, alcohol (record.smoking === "SMOKE")
+    sbp: String(record.sbp),
+    dbp: String(record.dbp),
+    fbs: String(record.fbs),
+    cholesterol: String(record.cholesterol),
+    triglycerides: String(record.triglycerides),
+    hdl: String(record.hdl),
+    ldl: String(record.ldl),
+    smoking: record.smoking === "SMOKE",
+    alcohol: record.alcohol === "ALCOHOL",
   };
 
   return (
