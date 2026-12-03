@@ -1,47 +1,51 @@
 // PURE: ห้าม import Prisma, Next หรือ React ในไฟล์นี้ (ทดสอบง่าย และรันได้ทั้งฝั่ง server และเบราว์เซอร์)
 //
-// ===== โมเดลความเสี่ยง (ตัวอย่าง: เบาหวานชนิดที่ 2) =====
-// นี่คือโมเดลตัวอย่างของผู้สอน เว็บทั้งเว็บ (ฟอร์ม ผลสด หน้าผล ประวัติ) ใช้ไฟล์นี้เป็นตัวคำนวณ
-// วันที่ 2: แก้ไฟล์นี้ให้เป็นโมเดลของคุณ (ช่อง น้ำหนักของแต่ละช่อง จุดตัด) แล้วแก้ tests/risk-model.test.ts ให้ตรง
-// ทุกจุดที่ต้องแก้มีเครื่องหมาย [แก้] ค้นหาคำว่า "[แก้]" ได้ทั้งโปรเจกต์
+// ===== โมเดลความเสี่ยง: สมการ logistic regression 12 ตัวแปร =====
+// วันที่ 2: ใส่ตัวเลขของสมการคุณ (ค่าคงที่ น้ำหนักของแต่ละตัวแปร จุดตัด) แล้วเขียนเทสใน tests/risk-model.test.ts ให้ตรง
+// ทุกจุดที่ต้องแก้มีเครื่องหมาย [แก้] และ // TODO ค้นหาได้ทั้งโปรเจกต์
 
 export type RiskLevel = "LOW" | "MODERATE" | "HIGH";
-export type FamilyHistory = "NONE" | "SECOND_DEGREE" | "FIRST_DEGREE";
 
 // [แก้] วัน 2: ช่องข้อมูลที่รับเข้ามา ให้ตรงกับตารางใน design.md ส่วน 2 (ชื่อ ชนิด)
 // ถ้าแก้ที่นี่ ต้องแก้ที่อื่นให้ตรงกันด้วย: prisma/schema.prisma, src/lib/validation.ts, src/app/assess/AssessForm.tsx, src/app/assess/actions.ts
 export type RiskInput = {
+  gender: number; // 0=หญิง, 1=ชาย
   age: number;
-  familyHistory: FamilyHistory;
-  bmi: number;
-  waistCm: number;
-  hypertension: boolean;
-  dailyActivity: boolean;
-  dailyVeggies: boolean;
+  bmi: number; // ดัชนีมวลกาย (BMI)
+  sbp: number; // ความดันตัวบน (Systolic Blood Pressure)
+  dbp: number; // ความดันตัวล่าง (Diastolic Blood Pressure)
+  fbs: number; // น้ำตาลในเลือด (Fasting Blood Sugar)
+  cholesterol: number; // คอเลสเตอรอลรวม (Total Cholesterol)
+  triglycerides: number; // ไตรกลีเซอไรด์ (Triglycerides)
+  hdl: number; // HDL (High-Density Lipoprotein)
+  ldl: number; // LDL (Low-Density Lipoprotein)
+  smoking: number; // 0=ไม่สูบ, 1=สูบ
+  alcohol: number; // 0=ไม่ดื่ม, 1=ดื่ม
 };
 
-// [แก้] วัน 2: ค่าคงที่ของโมเดลคุณ คัดลอกจาก model.md (ตัวเลขนี้เป็นโมเดลจำลองเพื่อการศึกษาของผู้สอน)
-export const MODEL_VERSION = "DM-LOGIT-V1";
-export const RISK_CUTOFF = 0.35; // ตั้งแต่ค่านี้ขึ้นไป = ระดับ HIGH
-export const MODERATE_CUTOFF = 0.2; // ตั้งแต่ค่านี้ขึ้นไป = ระดับ MODERATE
-export const INTERCEPT = -3.8;
+// [แก้] วัน 2: ค่าคงที่ของโมเดลคุณ คัดลอกจาก model.md
+// TODO: ตั้งชื่อเวอร์ชันของโมเดล และใส่จุดตัด/ค่าคงที่ของสมการคุณ (ตอนนี้เป็นค่าชั่วคราว 0.5 / 0.25 / 0)
+export const MODEL_VERSION = "V1";
+export const RISK_CUTOFF = 0.5; // ตั้งแต่ค่านี้ขึ้นไป = ระดับ HIGH
+export const MODERATE_CUTOFF = 0.25; // ตั้งแต่ค่านี้ขึ้นไป = ระดับ MODERATE (ถ้างานวิจัยไม่มีจุดตัดนี้ ให้ตัดสินใจเองและเขียนที่มาไว้)
+export const INTERCEPT = 0; // TODO: ค่าคงที่ของสมการ (ถ้าสมการไม่มีให้ใส่ 0)
 
 // [แก้] วัน 2: น้ำหนักของแต่ละช่อง (ยิ่งมาก ช่องนั้นยิ่งดันความเสี่ยงขึ้น ค่าติดลบ = ช่วยลดความเสี่ยง)
-export const FAMILY_WEIGHT: Record<FamilyHistory, number> = {
-  NONE: 0,
-  SECOND_DEGREE: 0.55,
-  FIRST_DEGREE: 1.05,
-};
+// TODO: แทน 0 ทุกตัวด้วยค่าสัมประสิทธิ์จากสมการของคุณ (ดูเครื่องหมายให้ถูก)
 export const WEIGHT = {
-  age: 0.035, // ต่อปี
-  bmi: 0.085, // ต่อหน่วย BMI ที่เกินค่าอ้างอิง
-  waistCm: 0.025, // ต่อซม. ที่เกินค่าอ้างอิง
-  hypertension: 0.85, // ถ้าเป็น
-  dailyActivity: -0.45, // ถ้าทำ (ติดลบ = ลดความเสี่ยง)
-  dailyVeggies: -0.25, // ถ้าทำ
+  gender: 0, // 0=หญิง, 1=ชาย
+  age: 0, // ต่อปี
+  bmi: 0, // ดัชนีมวลกาย (BMI)
+  sbp: 0, // ความดันตัวบน (SBP)
+  dbp: 0, // ความดันตัวล่าง (DBP)
+  fbs: 0, // น้ำตาลในเลือด (FBS)
+  cholesterol: 0, // คอเลสเตอรอลรวม (Total Cholesterol)
+  triglycerides: 0, // ไตรกลีเซอไรด์ (Triglycerides)
+  hdl: 0, // HDL (High-Density Lipoprotein)
+  ldl: 0, // LDL (Low-Density Lipoprotein)
+  smoking: 0, // 0=ไม่สูบ, 1=สูบ
+  alcohol: 0, // 0=ไม่ดื่ม, 1=ดื่ม
 };
-// ค่าอ้างอิงของช่องตัวเลข: น้ำหนักคูณกับ "ส่วนที่เกินค่านี้"
-export const REFERENCE = { bmi: 22, waistCm: 80 };
 
 export type FactorImpact = {
   key: string;
@@ -54,13 +58,18 @@ export type FactorImpact = {
 function contributions(input: RiskInput): { key: string; label: string; value: number }[] {
   // [แก้] วัน 2: ให้ตรงกับช่องและสมการของคุณ (หนึ่งแถว = หนึ่งช่อง)
   return [
+    { key: "gender", label: "เพศ", value: WEIGHT.gender * input.gender },
     { key: "age", label: "อายุ", value: WEIGHT.age * input.age },
-    { key: "familyHistory", label: "ประวัติครอบครัว", value: FAMILY_WEIGHT[input.familyHistory] },
-    { key: "bmi", label: "ดัชนีมวลกาย (BMI)", value: WEIGHT.bmi * (input.bmi - REFERENCE.bmi) },
-    { key: "waistCm", label: "รอบเอว", value: WEIGHT.waistCm * (input.waistCm - REFERENCE.waistCm) },
-    { key: "hypertension", label: "ความดันโลหิตสูง", value: input.hypertension ? WEIGHT.hypertension : 0 },
-    { key: "dailyActivity", label: "ออกกำลังกายสม่ำเสมอ", value: input.dailyActivity ? WEIGHT.dailyActivity : 0 },
-    { key: "dailyVeggies", label: "กินผักผลไม้ทุกวัน", value: input.dailyVeggies ? WEIGHT.dailyVeggies : 0 },
+    { key: "bmi", label: "ดัชนีมวลกาย (BMI)", value: WEIGHT.bmi * input.bmi },
+    { key: "sbp", label: "ความดันตัวบน (SBP)", value: WEIGHT.sbp * input.sbp },
+    { key: "dbp", label: "ความดันตัวล่าง (DBP)", value: WEIGHT.dbp * input.dbp },
+    { key: "fbs", label: "น้ำตาลในเลือด (FBS)", value: WEIGHT.fbs * input.fbs },
+    { key: "cholesterol", label: "คอเลสเตอรอลรวม", value: WEIGHT.cholesterol * input.cholesterol },
+    { key: "triglycerides", label: "ไตรกลีเซอไรด์", value: WEIGHT.triglycerides * input.triglycerides },
+    { key: "hdl", label: "HDL", value: WEIGHT.hdl * input.hdl },
+    { key: "ldl", label: "LDL", value: WEIGHT.ldl * input.ldl },
+    { key: "smoking", label: "สูบบุหรี่", value: WEIGHT.smoking * input.smoking },
+    { key: "alcohol", label: "ดื่มแอลกอฮอล์", value: WEIGHT.alcohol * input.alcohol },
   ];
 }
 

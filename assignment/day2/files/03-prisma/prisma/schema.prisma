@@ -7,7 +7,7 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// ตารางเก็บผลประเมิน หนึ่งแถว = การประเมินหนึ่งครั้ง (ตัวอย่าง: โมเดลเบาหวาน)
+// ตารางเก็บผลประเมิน หนึ่งแถว = การประเมินหนึ่งครั้ง
 // [แก้] วัน 2: เปลี่ยนช่องให้ตรงกับตารางข้อมูลใน assignment/day1/homework/design.md ส่วน 2 (ชนิดต้องตรงความหมาย: ใช่/ไม่ใช่ = Boolean ตัวเลือก = enum)
 // แล้วรัน npx prisma migrate dev --name <ชื่อ> ถ้าตารางมีแถวเก่าอยู่ Prisma จะไม่ยอมเพิ่มช่องบังคับ ให้รัน npx prisma migrate reset (ล้างฐานข้อมูลบนเครื่อง dev เท่านั้น)
 // (วันที่ 4 จะเพิ่ม userId ผูกกับผู้ใช้)
@@ -17,21 +17,35 @@ enum RiskLevel {
   HIGH
 }
 
-enum FamilyHistory {
-  NONE
-  SECOND_DEGREE
-  FIRST_DEGREE
+enum Gender {
+  FEMALE
+  MALE
+}
+
+enum Smoke {
+  NOSMOKE
+  SMOKE
+}
+
+enum Alcohol {
+  NOALCOHOL
+  ALCOHOL
 }
 
 model Assessment {
   id            String        @id @default(cuid())
+  gender        Gender
   age           Int
-  familyHistory FamilyHistory
   bmi           Float
-  waistCm       Float
-  hypertension  Boolean
-  dailyActivity Boolean
-  dailyVeggies  Boolean
+  sbp           Float
+  dbp           Float
+  fbs           Float
+  cholesterol   Float
+  triglycerides Float
+  hdl           Float
+  ldl           Float
+  smoking       Smoke
+  alcohol       Alcohol
   zScore        Float
   probability   Float
   riskLevel     RiskLevel

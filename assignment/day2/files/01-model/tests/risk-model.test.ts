@@ -1,33 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { calculateProbability, classifyRisk, predictRisk } from "@/lib/risk-model";
+import { calculateProbability, classifyRisk, predictRisk, RISK_CUTOFF, MODERATE_CUTOFF } from "@/lib/risk-model";
 
-// ค่าที่คาดคิดด้วยมือจากสมการ (ไม่ได้เอาผลจากโค้ดมาใส่) ตัวอย่างของโมเดลเบาหวาน
-//   เสี่ยงสูง: z = -3.8 + 0.035*45 + 1.05 + 0.085*(28-22) + 0.025*(95-80) + 0.85 = 0.56  ->  p = 1/(1+e^-0.56) = 0.636
-//   เสี่ยงต่ำ: z = -3.8 + 0.035*25 - 0.45 - 0.25 = -3.625  ->  p = 0.026
-// [แก้] วัน 2: เมื่อเปลี่ยนน้ำหนักหรือช่องใน risk-model.ts เทสพวกนี้จะเป็นสีแดง ให้คิดค่าใหม่ด้วยมือแล้วแก้ค่าที่คาดให้ตรง (ไม่ใช่เอาผลจากโค้ดมาใส่)
-describe("predictRisk", () => {
-  it("เคสเสี่ยงสูง ตรงกับที่คิดมือ", () => {
-    const r = predictRisk({
-      age: 45, familyHistory: "FIRST_DEGREE", bmi: 28, waistCm: 95,
-      hypertension: true, dailyActivity: false, dailyVeggies: false,
-    });
-    expect(r.probability).toBe(0.636);
-    expect(r.riskLevel).toBe("HIGH");
-  });
-
-  it("เคสเสี่ยงต่ำ ตรงกับที่คิดมือ", () => {
-    const r = predictRisk({
-      age: 25, familyHistory: "NONE", bmi: 22, waistCm: 80,
-      hypertension: false, dailyActivity: true, dailyVeggies: true,
-    });
-    expect(r.probability).toBe(0.026);
-    expect(r.riskLevel).toBe("LOW");
-  });
+// เทสพื้นฐานที่ใช้ได้กับทุกโมเดล (ไม่ผูกกับตัวเลขของใคร)
+describe("เคสขอบของจุดตัด", () => {
+  it("ตรงจุดตัดเป็น HIGH (ขอบล่างนับรวม)", () => expect(classifyRisk(RISK_CUTOFF)).toBe("HIGH"));
+  it("ต่ำกว่าจุดตัดนิดเดียวเป็น MODERATE", () => expect(classifyRisk(RISK_CUTOFF - 0.001)).toBe("MODERATE"));
+  it("ตรงขอบ MODERATE เป็น MODERATE", () => expect(classifyRisk(MODERATE_CUTOFF)).toBe("MODERATE"));
+  it("ต่ำกว่าขอบ MODERATE นิดเดียวเป็น LOW", () => expect(classifyRisk(MODERATE_CUTOFF - 0.001)).toBe("LOW"));
+  it("z = 0 ได้ความน่าจะเป็น 0.5", () => expect(calculateProbability(0)).toBe(0.5));
 });
 
-describe("เคสขอบของจุดตัด", () => {
-  it("ตรงจุดตัด 0.35 เป็น HIGH", () => expect(classifyRisk(0.35)).toBe("HIGH"));
-  it("ต่ำกว่าจุดตัดนิดเดียว 0.349 เป็น MODERATE", () => expect(classifyRisk(0.349)).toBe("MODERATE"));
-  it("ตรงขอบ 0.20 เป็น MODERATE", () => expect(classifyRisk(0.2)).toBe("MODERATE"));
-  it("z = 0 ได้ 0.5", () => expect(calculateProbability(0)).toBe(0.5));
+// [แก้] วัน 2: เขียนเทสของสมการคุณ ค่าที่คาดต้องมาจากการคิดมือจากสมการ ไม่ใช่เอาผลจากโค้ดมาใส่
+// TODO: เคสเสี่ยงสูง 1 เคส: ตั้งค่าอินพุตเอง คิด z และ p ด้วยมือ (หรือเครื่องคิดเลข) แล้วเขียน expect ตัวอย่าง:
+//   const r = predictRisk({ gender: 1, age: 45, bmi: 25, sbp: 130, dbp: 85, fbs: 100, cholesterol: 200, triglycerides: 150, hdl: 50, ldl: 100, smoking: 1, alcohol: 1 });
+//   expect(r.zScore).toBe(<z ที่คิดมือ>);  expect(r.probability).toBe(<p ที่คิดมือ>);  expect(r.riskLevel).toBe("HIGH");
+// TODO: เคสเสี่ยงต่ำ 1 เคส (คิดมือเหมือนกัน)
+// TODO: เคสที่ข้ามจุดตัด: เปลี่ยนค่าตัวแปร 1 ตัวทีละนิดจนระดับเปลี่ยน
+// TODO: เคสที่คิดมือจากการบ้านวันที่ 1 (assignment/day1/homework/design.md ส่วน 3)
+describe("predictRisk (เติมเอง)", () => {
+  it("เรียกได้และคืนค่า zScore, probability, riskLevel", () => {
+    const r = predictRisk({
+      gender: 0, age: 30, bmi: 22, sbp: 110, dbp: 70, fbs: 85, cholesterol: 180, triglycerides: 100, hdl: 60, ldl: 90, smoking: 0, alcohol: 0,
+    });
+    expect(r).toHaveProperty("zScore");
+    expect(r).toHaveProperty("probability");
+    expect(["LOW", "MODERATE", "HIGH"]).toContain(r.riskLevel);
+  });
 });

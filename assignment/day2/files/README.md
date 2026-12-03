@@ -14,9 +14,9 @@ cd <name>
 npm i -D vitest@^4.1.12
 cp -r <files>/01-model/* .
 npm pkg set scripts.test="vitest run"
-npm test            # เห็นเขียวของโมเดลตัวอย่าง
+npm test            # เห็นเขียว (เทสพื้นฐานที่ไม่ผูกกับตัวเลขของใคร)
 ```
-แก้ `src/lib/risk-model.ts` ให้เป็นโมเดลของเรา (ค้นหา `[แก้]`) แล้วแก้ `tests/risk-model.test.ts` ให้ครบ 5 เคสจากวัน 1 จน `npm test` เขียว
+ไฟล์เป็นโมเดล 12 ตัวแปร (`gender`, `age`, `bmi`, `sbp`, `dbp`, `fbs`, `cholesterol`, `triglycerides`, `hdl`, `ldl`, `smoking`, `alcohol`) ที่เว้นตัวเลขไว้: เติม `INTERCEPT`, `WEIGHT` ทุกตัว และจุดตัดใน `src/lib/risk-model.ts` จากสมการของเรา (ค้นหา `// TODO`) แล้วเขียนเทสในส่วน `// TODO` ของ `tests/risk-model.test.ts` ให้ครบ 5 เคสจากวัน 1 ค่าที่คาดต้องคิดมือ จน `npm test` เขียว ถ้าโมเดลของเรามีตัวแปรต่างจากนี้ ต้องแก้ชื่อช่องให้ตรงกันทั้ง `risk-model.ts`, `schema.prisma` และ `route.ts`
 
 ## Step 2: ฐานข้อมูล (`02-database`)
 ```bash
