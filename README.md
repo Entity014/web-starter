@@ -12,7 +12,7 @@ repo นี้ไม่ใช่โปรเจกต์เว็บ แต่�
 | 1 | ออกแบบ + เลือกสมการ | `assignment/day1/` |
 | 2 | โมเดล + เทส + Docker + Prisma + API | `assignment/day2/files/` |
 | 3 | ฟอร์ม + Zod + หน้าผล + ประวัติ | `assignment/day3/files/` |
-| 4 | login + ข้อมูลรายคน + ความปลอดภัย | (เร็วๆ นี้) |
-| 5 | QA + deploy + ส่งมอบ | (เร็วๆ นี้) |
+| 4 | login + ข้อมูลรายคน + ความปลอดภัย | `assignment/day4/files/` |
+| 5 | QA + deploy + ส่งมอบ | `assignment/day5/files/` |
 
 คำสั่งที่ใช้บ่อยดู [docs/cheatsheet.md](docs/cheatsheet.md)
